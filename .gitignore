@@ -12,6 +12,7 @@ upstream/
 
 # Large binary weights, trajectories, animations, and raw archives
 *.pt
+!checkpoints/*.pt
 *.pth
 *.traj
 *.extxyz
