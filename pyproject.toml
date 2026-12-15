@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pxd-md-world"
+version = "0.2.0"
+description = "Anchored variational multipole dynamics on a frozen PxD-World model"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "ase>=3.23",
+    "e3nn>=0.5.1",
+    "numpy>=1.24",
+    "pxd-world>=0.3.0,<0.4",
+    "pxd-trans-jepa>=0.2.0,<0.3",
+    "torch>=2.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4", "ruff>=0.6"]
+
+[project.scripts]
+pxd-md-bench = "pxd_md_world.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["pxd_md_world*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

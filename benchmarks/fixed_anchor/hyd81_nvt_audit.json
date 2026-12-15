@@ -1,0 +1,207 @@
+{
+  "checkpoint_sha256": "a98074e952805be27508881b45f423751ecfef27e103699831dfddf9e0eb42f2",
+  "trajectory_sha256": "7af99eef82df4409834e0c01df10de617c7dbb2e257125349073f7c969fd6fd2",
+  "script_sha256": "ab615d5f05a38220dbb496db5e72321b9e73b0e12e185c76489d314268197c3b",
+  "n_oracle_calls": 22,
+  "sampling": "Every 100 fs including endpoints plus the maximum excursion",
+  "samples": [
+    {
+      "step": 0,
+      "time_fs": 0.0,
+      "max_displacement_A": 0.0,
+      "oracle_energy_eV": -14.916463851928711,
+      "latent_energy_eV": -14.916462898254395,
+      "energy_error_meV_per_atom": 0.00011920928955078125,
+      "force_rmse_meV_per_A": 0.00020897045845667564
+    },
+    {
+      "step": 200,
+      "time_fs": 100.0,
+      "max_displacement_A": 0.19016644645297134,
+      "oracle_energy_eV": -14.647668838500977,
+      "latent_energy_eV": -14.666244506835938,
+      "energy_error_meV_per_atom": -2.321958541870117,
+      "force_rmse_meV_per_A": 114.78220394073577
+    },
+    {
+      "step": 400,
+      "time_fs": 200.0,
+      "max_displacement_A": 0.1975059551887313,
+      "oracle_energy_eV": -14.687919616699219,
+      "latent_energy_eV": -14.691337585449219,
+      "energy_error_meV_per_atom": -0.42724609375,
+      "force_rmse_meV_per_A": 81.50481111408189
+    },
+    {
+      "step": 600,
+      "time_fs": 300.0,
+      "max_displacement_A": 0.16357133118560022,
+      "oracle_energy_eV": -14.677953720092773,
+      "latent_energy_eV": -14.67717456817627,
+      "energy_error_meV_per_atom": 0.09739398956298828,
+      "force_rmse_meV_per_A": 89.17513591435754
+    },
+    {
+      "step": 800,
+      "time_fs": 400.0,
+      "max_displacement_A": 0.1555983928453953,
+      "oracle_energy_eV": -14.71057415008545,
+      "latent_energy_eV": -14.719661712646484,
+      "energy_error_meV_per_atom": -1.1359453201293945,
+      "force_rmse_meV_per_A": 79.65474181392531
+    },
+    {
+      "step": 1000,
+      "time_fs": 500.0,
+      "max_displacement_A": 0.40738532182618653,
+      "oracle_energy_eV": -14.292682647705078,
+      "latent_energy_eV": -14.485393524169922,
+      "energy_error_meV_per_atom": -24.08885955810547,
+      "force_rmse_meV_per_A": 336.777930660823
+    },
+    {
+      "step": 1200,
+      "time_fs": 600.0,
+      "max_displacement_A": 0.1639519091701083,
+      "oracle_energy_eV": -14.66096019744873,
+      "latent_energy_eV": -14.678252220153809,
+      "energy_error_meV_per_atom": -2.1615028381347656,
+      "force_rmse_meV_per_A": 95.39452934557826
+    },
+    {
+      "step": 1400,
+      "time_fs": 700.0,
+      "max_displacement_A": 0.2232868450730372,
+      "oracle_energy_eV": -14.651771545410156,
+      "latent_energy_eV": -14.670286178588867,
+      "energy_error_meV_per_atom": -2.314329147338867,
+      "force_rmse_meV_per_A": 171.68770252987395
+    },
+    {
+      "step": 1600,
+      "time_fs": 800.0,
+      "max_displacement_A": 0.2397463919496661,
+      "oracle_energy_eV": -14.575090408325195,
+      "latent_energy_eV": -14.582131385803223,
+      "energy_error_meV_per_atom": -0.880122184753418,
+      "force_rmse_meV_per_A": 138.05974284047994
+    },
+    {
+      "step": 1800,
+      "time_fs": 900.0,
+      "max_displacement_A": 0.24362979539450302,
+      "oracle_energy_eV": -14.638629913330078,
+      "latent_energy_eV": -14.647576332092285,
+      "energy_error_meV_per_atom": -1.118302345275879,
+      "force_rmse_meV_per_A": 156.67531963770824
+    },
+    {
+      "step": 2000,
+      "time_fs": 1000.0,
+      "max_displacement_A": 0.18266473670207478,
+      "oracle_energy_eV": -14.704272270202637,
+      "latent_energy_eV": -14.749451637268066,
+      "energy_error_meV_per_atom": -5.647420883178711,
+      "force_rmse_meV_per_A": 145.4373423496397
+    },
+    {
+      "step": 2200,
+      "time_fs": 1100.0,
+      "max_displacement_A": 0.18017491358073268,
+      "oracle_energy_eV": -14.666757583618164,
+      "latent_energy_eV": -14.69214153289795,
+      "energy_error_meV_per_atom": -3.1729936599731445,
+      "force_rmse_meV_per_A": 108.01450600490182
+    },
+    {
+      "step": 2400,
+      "time_fs": 1200.0,
+      "max_displacement_A": 0.19289851622595033,
+      "oracle_energy_eV": -14.638165473937988,
+      "latent_energy_eV": -14.636658668518066,
+      "energy_error_meV_per_atom": 0.18835067749023438,
+      "force_rmse_meV_per_A": 88.36844539368404
+    },
+    {
+      "step": 2600,
+      "time_fs": 1300.0,
+      "max_displacement_A": 0.1878605841454061,
+      "oracle_energy_eV": -14.532118797302246,
+      "latent_energy_eV": -14.5935640335083,
+      "energy_error_meV_per_atom": -7.680654525756836,
+      "force_rmse_meV_per_A": 163.35425586835422
+    },
+    {
+      "step": 2800,
+      "time_fs": 1400.0,
+      "max_displacement_A": 0.7525700149764805,
+      "oracle_energy_eV": -12.418335914611816,
+      "latent_energy_eV": -15.232841491699219,
+      "energy_error_meV_per_atom": -351.8131971359253,
+      "force_rmse_meV_per_A": 894.2168955367629
+    },
+    {
+      "step": 3000,
+      "time_fs": 1500.0,
+      "max_displacement_A": 0.7149423734194127,
+      "oracle_energy_eV": -12.819884300231934,
+      "latent_energy_eV": -15.483638763427734,
+      "energy_error_meV_per_atom": -332.9693078994751,
+      "force_rmse_meV_per_A": 799.1296305419152
+    },
+    {
+      "step": 3200,
+      "time_fs": 1600.0,
+      "max_displacement_A": 0.7624895735912017,
+      "oracle_energy_eV": -12.75095272064209,
+      "latent_energy_eV": -15.406967163085938,
+      "energy_error_meV_per_atom": -332.00180530548096,
+      "force_rmse_meV_per_A": 865.5520955138718
+    },
+    {
+      "step": 3400,
+      "time_fs": 1700.0,
+      "max_displacement_A": 0.7232559029463324,
+      "oracle_energy_eV": -12.870834350585938,
+      "latent_energy_eV": -15.482864379882812,
+      "energy_error_meV_per_atom": -326.5037536621094,
+      "force_rmse_meV_per_A": 817.2546418743758
+    },
+    {
+      "step": 3600,
+      "time_fs": 1800.0,
+      "max_displacement_A": 0.7490822162144638,
+      "oracle_energy_eV": -12.757726669311523,
+      "latent_energy_eV": -15.471603393554688,
+      "energy_error_meV_per_atom": -339.2345905303955,
+      "force_rmse_meV_per_A": 892.5406873122495
+    },
+    {
+      "step": 3698,
+      "time_fs": 1849.0,
+      "max_displacement_A": 0.8107736977014695,
+      "oracle_energy_eV": -12.622129440307617,
+      "latent_energy_eV": -15.511131286621094,
+      "energy_error_meV_per_atom": -361.12523078918457,
+      "force_rmse_meV_per_A": 919.2151451293163
+    },
+    {
+      "step": 3800,
+      "time_fs": 1900.0,
+      "max_displacement_A": 0.6962888819273583,
+      "oracle_energy_eV": -12.763642311096191,
+      "latent_energy_eV": -15.381446838378906,
+      "energy_error_meV_per_atom": -327.22556591033936,
+      "force_rmse_meV_per_A": 975.6076755940428
+    },
+    {
+      "step": 4000,
+      "time_fs": 2000.0,
+      "max_displacement_A": 0.7480304019509386,
+      "oracle_energy_eV": -12.735939979553223,
+      "latent_energy_eV": -15.370222091674805,
+      "energy_error_meV_per_atom": -329.28526401519775,
+      "force_rmse_meV_per_A": 1011.9714028927596
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+.scratch/
+
+# Upstream repositories (tracked separately at klsk007/PxD-World and klsk007/PxD-TransJEPA)
+upstream/
+
+# Large binary weights, trajectories, animations, and raw archives
+*.pt
+*.pth
+*.traj
+*.extxyz
+*.npz
+*.tgz
+*.tar.gz
+*.gif
+outputs/*.html
+outputs/fixed_anchor/
+outputs/superfluid_he4_models/
+data/

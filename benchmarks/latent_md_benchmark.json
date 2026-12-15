@@ -1,0 +1,241 @@
+{
+  "version": "0.1.0",
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.12.1+cpu",
+    "ase": "3.29.0",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "device": "cpu",
+    "threads": 4,
+    "dtype": "torch.float64"
+  },
+  "model": "standalone",
+  "seed": 42,
+  "steps": 500,
+  "ensemble": "nve",
+  "initialization": "selected mode, unconstrained propagation",
+  "hessian_method": "fd",
+  "fd_step_A": 0.0001,
+  "omega_sq": 1.8,
+  "dissipative_order": 0,
+  "systems": {
+    "H3S": {
+      "n_atoms": 8,
+      "dt_fs": 0.5,
+      "initial_velocities_A_per_fs": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.001,
+          0.0,
+          0.0
+        ],
+        [
+          -0.001,
+          0.0,
+          0.0
+        ],
+        [
+          -0.001,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.001,
+          0.0,
+          0.0
+        ]
+      ],
+      "cell_A": [
+        [
+          3.1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          3.1,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          3.1
+        ]
+      ],
+      "anchor": {
+        "n_oracle_calls": 49,
+        "wall_time_ms": 64230.151900002966
+      },
+      "oracle": {
+        "n_oracle_calls": 501,
+        "n_reanchors": 0,
+        "wall_time_ms": 679415.900299995,
+        "ms_per_step": 1358.83180059999,
+        "speedup": 1.0,
+        "energy_drift_meV_per_atom": 3.3042396596627555e-07,
+        "max_abs_drift_meV_per_atom": 9.483406400445649e-06,
+        "vdos_pearson": 1.0,
+        "peak_THz": 11.976047904191617,
+        "peak_error_THz": 0.0,
+        "mean_scf_iters": 5.0,
+        "max_displacement_A": 0.013124270034542942,
+        "position_rmse_A": 0.0
+      },
+      "warm_scf": {
+        "n_oracle_calls": 0,
+        "n_reanchors": 0,
+        "wall_time_ms": 13871.171499980846,
+        "ms_per_step": 27.742342999961693,
+        "speedup": 48.98042680107683,
+        "energy_drift_meV_per_atom": 5.347382606157858e-07,
+        "max_abs_drift_meV_per_atom": 9.519276512881536e-06,
+        "vdos_pearson": 0.9998888891028684,
+        "peak_THz": 11.976047904191617,
+        "peak_error_THz": 0.0,
+        "mean_scf_iters": 1.974,
+        "max_displacement_A": 0.013099835786974193,
+        "position_rmse_A": 0.00012038450123819124,
+        "speedup_including_setup": 8.699159895415239
+      },
+      "xl_bomd": {
+        "n_oracle_calls": 0,
+        "n_reanchors": 0,
+        "wall_time_ms": 13060.230600007344,
+        "ms_per_step": 26.120461200014688,
+        "speedup": 52.02173844461927,
+        "energy_drift_meV_per_atom": 5.347382675546797e-07,
+        "max_abs_drift_meV_per_atom": 9.51927651982043e-06,
+        "vdos_pearson": 0.9998888891028688,
+        "peak_THz": 11.976047904191617,
+        "peak_error_THz": 0.0,
+        "mean_scf_iters": 1.996,
+        "max_displacement_A": 0.013099835786968737,
+        "position_rmse_A": 0.00012038450123562296,
+        "speedup_including_setup": 8.790432629828224
+      }
+    },
+    "MgB2": {
+      "n_atoms": 6,
+      "dt_fs": 2.0,
+      "initial_velocities_A_per_fs": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0002
+        ],
+        [
+          0.0,
+          0.0,
+          -0.0002
+        ],
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0002
+        ],
+        [
+          0.0,
+          0.0,
+          -0.0002
+        ]
+      ],
+      "cell_A": [
+        [
+          3.086,
+          0.0,
+          0.0
+        ],
+        [
+          -1.543,
+          2.672554396078777,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          7.048
+        ]
+      ],
+      "anchor": {
+        "n_oracle_calls": 37,
+        "wall_time_ms": 20654.012099985266
+      },
+      "oracle": {
+        "n_oracle_calls": 501,
+        "n_reanchors": 0,
+        "wall_time_ms": 297732.4035000056,
+        "ms_per_step": 595.4648070000112,
+        "speedup": 1.0,
+        "energy_drift_meV_per_atom": 2.7645915926891953e-06,
+        "max_abs_drift_meV_per_atom": 2.9114848402548668e-06,
+        "vdos_pearson": 1.0,
+        "peak_THz": 1.996007984031936,
+        "peak_error_THz": 0.0,
+        "mean_scf_iters": 4.0,
+        "max_displacement_A": 0.014347080074802676,
+        "position_rmse_A": 0.0
+      },
+      "warm_scf": {
+        "n_oracle_calls": 0,
+        "n_reanchors": 0,
+        "wall_time_ms": 10658.349000004819,
+        "ms_per_step": 21.316698000009637,
+        "speedup": 27.934195389911796,
+        "energy_drift_meV_per_atom": 2.8828224899838753e-06,
+        "max_abs_drift_meV_per_atom": 2.931572216461712e-06,
+        "vdos_pearson": 0.9996032271826478,
+        "peak_THz": 1.996007984031936,
+        "peak_error_THz": 0.0,
+        "mean_scf_iters": 1.772,
+        "max_displacement_A": 0.014279561996243473,
+        "position_rmse_A": 0.00027028538801214394,
+        "speedup_including_setup": 9.508462250714778
+      },
+      "xl_bomd": {
+        "n_oracle_calls": 0,
+        "n_reanchors": 0,
+        "wall_time_ms": 10078.953999996884,
+        "ms_per_step": 20.157907999993768,
+        "speedup": 29.540010153841127,
+        "energy_drift_meV_per_atom": 2.8828224899838753e-06,
+        "max_abs_drift_meV_per_atom": 2.931572216461712e-06,
+        "vdos_pearson": 0.9996032271826459,
+        "peak_THz": 1.996007984031936,
+        "peak_error_THz": 0.0,
+        "mean_scf_iters": 1.77,
+        "max_displacement_A": 0.014279561996243473,
+        "position_rmse_A": 0.00027028538801248704,
+        "speedup_including_setup": 9.687721078772755
+      }
+    }
+  }
+}

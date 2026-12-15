@@ -1,0 +1,48 @@
+{
+  "scope": "Training manifests for the specified fine-tuning runs. Does not establish the pretraining histories of EqV3 or the bridge.",
+  "hyd81": {
+    "checkpoint_sha256": "a98074e952805be27508881b45f423751ecfef27e103699831dfddf9e0eb42f2",
+    "run_metadata": "/path/to/hpc_home/running/PxD_EPC/runs/plan_b_scf_20261214/pxd_scf_sadl_fast/results.json",
+    "manifest": "/path/to/hpc_home/running/PxD_EPC/hydride_vasp_v1/manifest.json",
+    "manifest_sha256": "21e4dad308089906590318e1be56006f06de5f36b5d5b705529a1b822a3cd0bd",
+    "nims_entries": 0
+  },
+  "multisc": {
+    "snapshot_sha256": "f42675c90e01517f476f4cd5503fa7de6f5a3d91302b63bb7b26681e9d260cd3",
+    "training_log": "/path/to/hpc_home/running/PxD_EPC/multisc_04c7ecc/logs/gpu_train/multisc_gpu.326657.out",
+    "manifest": "/path/to/hpc_home/running/PxD_EPC/multisc_04c7ecc/public_epc_databases/manifests/pxd_epc_hpc_full_manifest.json",
+    "manifest_sha256": "4f02c500f94a2ed2d0ac4b658502e87c97bfa9798ec3ea06fa951d3b5e7045ea",
+    "training_inputs": "/path/to/hpc_home/running/PxD_EPC/multisc_04c7ecc/public_epc_databases/03_nims_phonondb_vasp/extxyz/",
+    "status": "The full 340-frame comparison overlaps the training split. The stratified trainer samples 4000 of 15919 bulk examples per epoch. Manifest membership alone cannot establish which frames were sampled before the snapshot.",
+    "materials": {
+      "wurtzite-GaN": {
+        "source_sha256": "75474aff24733298c887adc13a23ef023c2b1d0af523c20b5f3d377a52fd3119",
+        "split": "train",
+        "first_frame": 0,
+        "last_frame": 84,
+        "frames": 85
+      },
+      "wurtzite-AlN": {
+        "source_sha256": "90e04f6a5031377ef4f9612d7cfb7e8f2ba1fc15a38290590b69810ffded718e",
+        "split": "train",
+        "first_frame": 0,
+        "last_frame": 84,
+        "frames": 85
+      },
+      "wurtzite-SiC": {
+        "source_sha256": "e99def8c0c6f378ab636bd67166dc2c707d108c896e2b85a7a519be108d08dc7",
+        "split": "train",
+        "first_frame": 0,
+        "last_frame": 84,
+        "frames": 85
+      },
+      "rocksalt-MgO": {
+        "source_sha256": "9c7e30dfcdcd045daa434d5c3fe03bb6329591142a8c98c364ddbc6fb985ee6f",
+        "split": "train",
+        "first_frame": 0,
+        "last_frame": 84,
+        "frames": 85
+      }
+    }
+  }
+}

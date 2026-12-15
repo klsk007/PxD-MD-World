@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wurtzite GaN · 300 K lattice dynamics</title>
+<style>
+  :root {
+    color-scheme:dark; --bg:#09121e; --panel:#0c1827; --rule:#2a4056; --grid:#213449;
+    --white:#f5faff; --muted:#a2b7ca; --mint:#4ff0c0; --gold:#ffbb65;
+    background:var(--bg); color:var(--white); font:15px/1.4 system-ui,sans-serif;
+    font-variant-numeric:tabular-nums; accent-color:var(--mint);
+  }
+  * {box-sizing:border-box}
+  body {width:min(95%,1380px); margin:clamp(12px,3vh,34px) auto}
+  h1,h2,p {margin:0}
+  h1 {font-size:clamp(24px,2.5vw,36px); letter-spacing:-.035em}
+  h2 {font-size:19px; letter-spacing:-.02em}
+  p,small,footer {color:var(--muted); font-size:13px}
+  .row,header,footer,.toolbar,.timeline,.legend {display:flex; align-items:center; gap:12px}
+  header,footer,.row,.toolbar,.legend {justify-content:space-between}
+  header,footer,.toolbar,.legend {flex-wrap:wrap}
+  header {margin-bottom:19px}
+  header p {font-size:15px}
+  header div:last-child {text-align:right}
+  header h2 {color:var(--mint); font-size:clamp(18px,1.8vw,25px); margin-bottom:4px}
+  main {display:grid; grid-template-columns:1.1fr 1fr; gap:18px}
+  section,aside {min-width:0; background:var(--panel); border:1px solid var(--rule);
+                 border-radius:14px; overflow:hidden}
+  section {display:flex; flex-direction:column}
+  aside {padding:16px 22px}
+  input,button,select {cursor:pointer; margin:0; font:inherit; font-size:14px}
+  select,button {border:1px solid #3a526a; color:var(--white); background:#142639;
+                 border-radius:7px; padding:6px 10px}
+  button:hover,select:hover {border-color:var(--mint)}
+  input[type=range] {flex:1; min-width:0; appearance:none; border-radius:5px; height:5px;
+    background:linear-gradient(to right,var(--mint) var(--progress),#3b526d var(--progress))}
+  input[type=range]::-webkit-slider-thumb {appearance:none; background:var(--mint);
+    border-radius:50%; width:15px; height:15px}
+  input[type=range]::-moz-range-thumb {border:none; background:var(--mint);
+    border-radius:50%; width:15px; height:15px}
+  input[type=range]:focus-visible {outline-offset:8px}
+  .toolbar,.timeline,.legend {padding:12px 19px; font-size:14px}
+  .toolbar,.legend {border-bottom:1px solid var(--rule)}
+  .legend {border-top:1px solid var(--rule)}
+  .legend label,.atom,.key {display:flex; align-items:center; gap:7px}
+  .atom::before {content:""; width:16px; height:16px; border-radius:100%;
+    background:radial-gradient(circle at 35% 28%,white,#6edcff 16%,#289aff 42%,#123856 72%,#75afde)}
+  .atom.n::before {width:13px; height:13px;
+    background:radial-gradient(circle at 35% 28%,white,#ffcb7f 16%,#ff8834 42%,#752f1c 72%,#ffc591)}
+  .scene {position:relative; flex:1; min-height:clamp(375px,51vh,710px);
+          background:radial-gradient(ellipse at center,#132a42,var(--bg))}
+  #stage {position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab}
+  #stage:active {cursor:grabbing}
+  #stage:focus-visible {outline-offset:-4px}
+  .hint {position:absolute; bottom:10px; left:0; right:0; text-align:center; pointer-events:none}
+  #play {background:var(--mint); color:var(--bg); border-color:var(--mint); font-weight:700;
+         width:74px}
+  #time {text-align:right; min-width:72px}
+  #step {font-size:13px; color:var(--muted)}
+  #reference {color:var(--gold)}
+  .keys {display:flex; flex-wrap:wrap; gap:4px 21px; margin:11px 0; font-size:14px;
+         font-weight:600}
+  .key::before {content:""; width:22px; height:3px; background:currentColor; border-radius:2px}
+  .md {color:var(--mint)}
+  .vasp {color:var(--gold)}
+  #spectral {display:block; width:100%; height:clamp(165px,21vh,270px); cursor:crosshair}
+  #readout {height:22px; text-align:center}
+  #agreement {margin:8px 0 11px; font-size:14px; color:#d3e3f1; text-align:center}
+  table {width:100%; border-collapse:collapse; font-size:14px; text-align:right}
+  th,td {padding:3px 0 3px 6px}
+  th {font-weight:500}
+  th:first-child {text-align:left; padding-left:0}
+  thead {color:var(--muted); border-bottom:1px solid var(--grid)}
+  tbody td:nth-child(2) {color:var(--mint)}
+  tbody td:nth-child(3) {color:var(--gold)}
+  .trace {display:grid; grid-template-columns:151px 1fr; align-items:center; gap:12px;
+          border-top:1px solid var(--rule); margin-top:13px; padding-top:13px}
+  .trace output {display:block; color:var(--color); font-size:17px; font-weight:650}
+  .trace span {font-weight:600}
+  .plot {position:relative; height:55px; cursor:crosshair; touch-action:none}
+  .plot svg {width:100%; height:100%; position:absolute; inset:0; overflow:visible}
+  svg * {vector-effect:non-scaling-stroke; fill:none}
+  .ticks {display:flex; justify-content:space-between; margin:6px 0 0 163px;
+          font-size:12px; color:var(--muted)}
+  footer {margin-top:14px}
+  footer details {width:100%}
+  summary {cursor:pointer; color:#bed6ed}
+  details p {margin-top:8px; max-width:88ch}
+  @media(max-width:990px) {
+    main {grid-template-columns:1fr}
+    .scene {min-height:clamp(345px,86vw,625px)}
+    .plot {height:67px}
+    #spectral {height:235px}
+  }
+  @media(max-width:715px) {
+    header div:last-child {text-align:left}
+    header {gap:4px; margin-bottom:11px}
+    header p {font-size:13px}
+    header h2 {margin:0}
+  }
+  @media(max-width:525px) {
+    body {font-size:14px}
+    h2 {font-size:16px}
+    aside,.toolbar,.timeline,.legend {padding:10px 12px}
+    .row,.toolbar,.legend,.timeline {gap:8px}
+    .toolbar,.legend,.keys,table,select,button,#step,#agreement {font-size:12px}
+    select,button {padding:6px}
+    .trace {grid-template-columns:115px 1fr; gap:6px}
+    .trace output {font-size:15px}
+    .ticks {margin-left:121px}
+    #play {width:52px}
+    #time {min-width:60px}
+    #spectral {height:175px}
+    #readout {font-size:12px}
+  }
+</style>
+<header>
+  <div><h1>Wurtzite GaN</h1><p>NIMS ambient cell &nbsp; / &nbsp; 72 atoms &nbsp; / &nbsp; 3 × 3 × 2 supercell</p></div>
+  <div><h2>Latent variational MD</h2><p>300 K start &nbsp; / &nbsp; NVE &nbsp; / &nbsp; XL-BOMD &nbsp; / &nbsp; Δt = 1 fs</p></div>
+</header>
+<main>
+  <section aria-label="GaN trajectory">
+    <div class="toolbar">
+      <div class="row"><span class="atom">Ga</span><span class="atom n">N</span></div>
+      <label>Displacements <select id="mag">
+        <option value="1">1×</option><option value="2">2×</option><option selected value="3">3×</option>
+      </select></label>
+      <button id="reset">Reset view</button>
+    </div>
+    <div class="scene">
+      <canvas id="stage" tabindex="0" aria-label="GaN crystal. Rotate with arrow keys or drag."></canvas>
+      <small class="hint">Drag to rotate · Scroll to zoom</small>
+    </div>
+    <div class="legend">
+      <label><input type="checkbox" checked id="bonds">Ga–N bonds</label>
+      <label><input type="checkbox" checked id="box">Cell</label>
+      <label>Speed <select id="speed">
+        <option value=".25">0.25×</option><option value=".5">0.5×</option><option selected value="1">1×</option>
+        <option value="2">2×</option><option value="4">4×</option></select></label>
+      <span id="step"></span>
+    </div>
+    <div class="timeline">
+      <button id="play">Play</button>
+      <input id="frame" type="range" aria-label="Simulation step" min="0" max="2000" value="0">
+      <output id="time" for="frame"></output>
+    </div>
+  </section>
+  <aside aria-label="Vibration spectrum and live observables">
+    <div class="row">
+      <h2>Vibrational spectrum</h2>
+      <select id="reference" aria-label="VASP PBE reference">
+        <option value="folded">Γ-folded</option><option value="full_bz">Full BZ</option>
+      </select>
+    </div>
+    <div class="keys"><span class="key md">300 K latent MD VDOS</span>
+      <span class="key vasp">VASP PBE phonon DOS</span></div>
+    <canvas id="spectral" tabindex="0" aria-label="Overlaid unit-area spectra. Inspect frequencies with the arrow keys."></canvas>
+    <p id="readout"></p>
+    <p id="agreement"></p>
+    <table aria-label="Peak positions and differences in THz">
+      <thead><tr><th>Peak (THz)</th><th>MD</th><th>VASP</th><th>Δ</th><th>Δ %</th></tr></thead>
+      <tbody id="peaks"></tbody>
+    </table>
+    <div class="trace" style="--color:#77cdff">
+      <div><span>Temperature</span><output id="temperature"></output></div>
+      <div id="temperaturePlot" class="plot"></div>
+    </div>
+    <div class="trace" style="--color:var(--gold)">
+      <div><span>Energy drift</span><output id="drift"></output><small>meV/atom</small></div>
+      <div id="driftPlot" class="plot"></div>
+    </div>
+    <div class="trace" style="--color:#cbadff">
+      <div><span>Multipole shift</span><output id="norm"></output><small>SCF norm</small></div>
+      <div id="normPlot" class="plot"></div>
+    </div>
+    <div class="ticks"><span>0</span><span>0.5</span><span>1</span><span>1.5</span><span>2 ps</span></div>
+  </aside>
+</main>
+<footer>
+  <span>PxD-SCF-Hyd81-SADL &nbsp; / &nbsp; NIMS PhononDB</span>
+  <span>Click a trace to seek &nbsp; · &nbsp; Hover over the spectrum to compare densities</span>
+  <details>
+    <summary>Reading the comparison</summary>
+    <p>The cell is fixed at the NIMS ambient-pressure geometry. The model can have residual stress
+    at this volume. All 72 atoms follow their recorded positions. Displacement magnification is relative to the relaxed
+    structure and affects only the drawing. Bonds link nearest neighbours inside the displayed cell.
+    At 1× playback, one second shows 100 fs.</p>
+    <p>The time traces span all 2,001 frames. Each spans its own minimum and maximum.
+    Energy drift is the total energy change since frame zero per atom. The electronic observable is
+    the Frobenius norm of the converged multipole shift at the current step.</p>
+    <p>The velocity spectrum uses the entire 2 ps trajectory. Both curves have unit area over 0–40 THz.
+    The graph zooms in on the phonon bands. Overlap scores use the complete frequency grid.
+    The folded reference samples modes commensurate with this cell. Full BZ uses a 24 × 24 × 24 mesh.</p>
+    <p>Peak labels denote frequency windows. Δ is the latent MD peak minus the harmonic VASP PBE peak.
+    It combines finite-temperature effects, model error, velocity weighting and finite sampling.</p>
+  </details>
+</footer>
+<script>
+"use strict";
+const D = __GAN_DATA__;
+const $ = id => document.getElementById(id);
+const text = (id,s) => $(id).textContent=s;
+const clamp = (x,lo,hi) => Math.max(lo,Math.min(hi,x));
+const S = D.spectra, last = D.delta.length-1, stage = $("stage");
+let frame=0, playing=false, prev, timer, yaw, pitch, zoom, drag;
+function home() {
+  yaw=-21*Math.PI/180; pitch=17*Math.PI/180; zoom=1;
+}
+function context(canvas) {
+  const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)) {
+    canvas.width=Math.round(w*dpr); canvas.height=Math.round(h*dpr);
+  }
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+  return {ctx,w,h};
+}
+function crystal(t) {
+  const {ctx,w,h}=context(stage);
+  if(w<=38 || h<=62) return;
+  const scale=zoom*Math.min((w-38)/16.4,(h-62)/14.7);
+  const ca=Math.cos(yaw),sa=Math.sin(yaw),ce=Math.cos(pitch),se=Math.sin(pitch);
+  function project([x,y,z]) {
+    const d=sa*x-ca*y;
+    return [w/2+scale*(ca*x+sa*y),h/2-10+scale*(se*d-ce*z),ce*d+se*z];
+  }
+  function line(p,q,width,color) {
+    ctx.strokeStyle=color; ctx.lineWidth=width;
+    ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke();
+  }
+  ctx.lineCap="round";
+  if($("box").checked) {
+    const corners=D.corners.map(project);
+    ctx.setLineDash([4,6]);
+    for(const [i,j] of D.edges) line(corners[i],corners[j],1,"#577490");
+    ctx.setLineDash([]);
+  }
+  const mag=+$("mag").value;
+  const pos=D.sites.map((p,i)=>project(p.map((v,k)=>v+mag*D.delta[t][i][k])));
+  const r=D.ga.map(ga=>scale*(ga ? .49 : .36)), layers=[];
+  if($("bonds").checked) for(const [i,j] of D.bonds) {
+    const a=pos[i],b=pos[j],l=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    if(l<=r[i]+r[j]) continue;
+    const start=r[i]/l,end=1-r[j]/l;
+    const point=n=>a.map((v,k)=>v+(b[k]-v)*(start+n*(end-start)/4));
+    for(let n=0;n<4;n++) {
+      const p=point(n),q=point(n+1),z=(p[2]+q[2])/2;
+      layers.push([z,()=>{
+        const tone=clamp(.68+z/18,.3,1);
+        ctx.globalAlpha=1;
+        ctx.lineCap="butt";
+        line(p,q,.17*scale,"rgb("+[74,103,136].map(x=>Math.round(x*tone))+")");
+        line(p,q,.082*scale,"rgb("+[188,212,234].map(x=>Math.round(x*tone))+")");
+      }]);
+    }
+  }
+  pos.forEach(([x,y,z],i)=>layers.push([z,()=>{
+    ctx.globalAlpha=1;
+    const g=ctx.createRadialGradient(x-.32*r[i],y-.43*r[i],0,x,y,r[i]);
+    const colors=D.ga[i]?["#ffffff","#b3efff","#42caff","#289cf9","#0d3860","#73a7c8"]
+                         :["#ffffff","#ffdfb4","#ffbc73","#ff8d39","#743718","#f9bb87"];
+    [0,.09,.28,.54,.91,1].forEach((u,k)=>g.addColorStop(u,colors[k]));
+    ctx.beginPath(); ctx.arc(x,y,r[i],0,2*Math.PI); ctx.fillStyle=g; ctx.fill();
+    ctx.globalAlpha=clamp(.23-z/27,0,.5); ctx.fillStyle="#0f1f36"; ctx.fill();
+  }]));
+  for(const [,draw] of layers.sort((a,b)=>a[0]-b[0])) draw();
+  ctx.globalAlpha=1;
+  ctx.fillStyle="#cfdeed"; ctx.font="12px system-ui"; ctx.textAlign="center";
+  const x=w-19,y=h-22;
+  line([x-2*scale,y],[x,y],1.5,"#a2b7ca");
+  for(const u of [x-2*scale,x]) line([u,y-4],[u,y+4],1.5,"#a2b7ca");
+  ctx.fillText("2 Å",x-scale,y-10);
+}
+const graph=$("spectral"), md="#4ff0c0", vasp="#ffbb65";
+let cursor=null;
+function spectrum() {
+  const {ctx,w,h}=context(graph), ref=$("reference").value;
+  if(w<=49 || h<=33) return;
+  const values=S[ref+"_dos"], f=S.frequency_thz;
+  const ceiling=Math.ceil(10*Math.max(...values,...S.md_vdos))/10;
+  const left=39,right=w-10,top=10,bottom=h-23;
+  const X=x=>left+x*(right-left)/D.limit, Y=y=>bottom-y*(bottom-top)/ceiling;
+  ctx.font="12px system-ui"; ctx.fillStyle="#a2b7ca"; ctx.strokeStyle="#294158";
+  ctx.textAlign="center"; ctx.beginPath();
+  for(let x=0;x<=D.limit;x+=5) {
+    ctx.moveTo(X(x),top); ctx.lineTo(X(x),bottom);
+    ctx.fillText(x,X(x),h-5);
+  }
+  ctx.textAlign="right";
+  for(const y of [0,ceiling/2,ceiling]) {
+    ctx.moveTo(left,Y(y)); ctx.lineTo(right,Y(y));
+    ctx.fillText(y.toFixed(2),left-7,Y(y)+4);
+  }
+  ctx.lineWidth=1; ctx.stroke();
+  for(const [curve,color] of [[values,vasp],[S.md_vdos,md]]) {
+    ctx.beginPath(); ctx.lineWidth=2.3; ctx.strokeStyle=color;
+    for(let n=0;n<f.length&&f[n]<=D.limit;n++) ctx.lineTo(X(f[n]),Y(curve[n]));
+    ctx.stroke(); ctx.lineTo(right,bottom); ctx.lineTo(left,bottom);
+    ctx.fillStyle=color+"20"; ctx.fill();
+  }
+  if(cursor!==null) {
+    const x=X(f[cursor]);
+    ctx.beginPath(); ctx.lineWidth=1; ctx.strokeStyle="#d2dfeb";
+    ctx.moveTo(x,top); ctx.lineTo(x,bottom); ctx.stroke();
+    for(const [curve,color] of [[values,vasp],[S.md_vdos,md]]) {
+      ctx.beginPath(); ctx.arc(x,Y(curve[cursor]),4,0,2*Math.PI); ctx.fillStyle=color; ctx.fill();
+    }
+    text("readout",f[cursor].toFixed(2)+" THz · MD "+S.md_vdos[cursor].toFixed(4)+
+                   " · VASP "+values[cursor].toFixed(4));
+  } else text("readout","Frequency (THz) · Unit area · Gaussian σ = "+S.sigma_thz+" THz");
+}
+const maxBin=S.frequency_thz.findIndex(x=>x>=D.limit);
+graph.onpointermove=e=>{
+  cursor=clamp(Math.round(maxBin*(e.offsetX-39)/(graph.clientWidth-49)),0,maxBin); spectrum();
+};
+graph.onkeydown=e=>{
+  if(["ArrowRight","ArrowLeft"].includes(e.key)) {
+    e.preventDefault(); cursor=clamp((cursor||0)+(e.key==="ArrowRight"?1:-1),0,maxBin); spectrum();
+  }
+};
+graph.onblur=graph.onpointerleave=()=>{cursor=null;spectrum()};
+function compare() {
+  spectrum();
+  const data=S[$("reference").value];
+  text("agreement","Cosine "+data.cosine.toFixed(4)+"   ·   Pearson r "+data.pearson_r.toFixed(4));
+  const rows=$("peaks");
+  rows.replaceChildren();
+  for(const band of ["acoustic","optical"]) {
+    const row=rows.insertRow(),head=document.createElement("th");
+    head.textContent=band==="acoustic"?"Acoustic":"Optical"; row.append(head);
+    [S.md_peaks_thz[band],data.peaks_thz[band],data.shift_thz[band],data.shift_percent[band]]
+      .forEach((n,k)=>row.insertCell().textContent=n===null?"—":(k>1&&n>0?"+":"")+n.toFixed(2));
+  }
+}
+const markers=["temperature","drift","norm"].map(key=>{
+  const box=$(key+"Plot"),vals=D[key],low=Math.min(...vals),span=Math.max(...vals)-low;
+  const xs=vals.map((v,i)=>360*i/last),ys=vals.map(v=>55-50*(v-low)/(span||1));
+  const points=xs.map((x,i)=>x.toFixed(3)+","+ys[i].toFixed(3)).join(" ");
+  const digits=clamp(Math.ceil(-Math.log10(span||1))+3,1,10);
+  box.innerHTML='<svg viewBox="0 0 360 60" preserveAspectRatio="none" aria-hidden="true">'+
+    '<path d="M0 5H360M0 30H360M0 55H360M90 5V55M180 5V55M270 5V55" stroke="#284056"/>'+
+    '<polyline points="'+points+'" stroke="var(--color)" stroke-width="1.35"/>'+
+    '<line y1="0" y2="60" stroke="white"/></svg>';
+  const line=box.querySelector("line");
+  box.onpointerdown=e=>{
+    play(false); const rect=box.getBoundingClientRect();
+    frame=clamp(Math.round(last*(e.clientX-rect.left)/rect.width),0,last); update();
+  };
+  return i=>{
+    line.setAttribute("x1",xs[i]); line.setAttribute("x2",xs[i]);
+    text(key,(key==="drift"&&vals[i]>0?"+":"")+vals[i].toFixed(digits)+(key==="temperature"?" K":""));
+  };
+});
+function update() {
+  const i=Math.floor(frame);
+  $("frame").style.setProperty("--progress",100*i/last+"%");
+  $("frame").value=i; text("time",(i/1000).toFixed(3)+" ps"); text("step","Step "+i+" / "+last);
+  markers.forEach(move=>move(i)); crystal(i);
+}
+function tick(now) {
+  if(prev!==undefined) frame=(frame+(now-prev)*.1*+$("speed").value)%(last+1);
+  prev=now; update(); timer=requestAnimationFrame(tick);
+}
+function play(on) {
+  cancelAnimationFrame(timer); prev=undefined; playing=on;
+  text("play",on?"Pause":"Play");
+  if(on) timer=requestAnimationFrame(tick);
+}
+function rotate(dx,dy) {
+  yaw-=dx; pitch=clamp(pitch+dy,-Math.PI/2,Math.PI/2); update();
+}
+stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY]};
+stage.onpointermove=e=>{
+  if(!drag||!stage.hasPointerCapture(e.pointerId)) return;
+  rotate(.009*(e.clientX-drag[0]),.009*(e.clientY-drag[1])); drag=[e.clientX,e.clientY];
+};
+stage.onlostpointercapture=()=>{drag=null};
+stage.onkeydown=e=>{
+  const d={ArrowRight:[1,0],ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+  if(d) {e.preventDefault();rotate(.1*d[0],.1*d[1])}
+};
+stage.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-.001*e.deltaY),.45,2.5);update()};
+$("play").onclick=()=>play(!playing);
+$("frame").oninput=()=>{play(false); frame=+$("frame").value; update()};
+$("reset").onclick=()=>{home();update()};
+for(const id of ["mag","bonds","box"]) $(id).oninput=update;
+$("reference").onchange=compare;
+const observer=new ResizeObserver(()=>{update();spectrum()});
+observer.observe(stage); observer.observe(graph);
+document.addEventListener("visibilitychange",()=>{prev=undefined});
+home(); update(); compare(); play(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+</script>
+</html>
