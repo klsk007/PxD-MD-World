@@ -4,6 +4,15 @@
 
 > **Paper**: Xin Chen, *Don't Open the Box: Evolving Matter in Latent Space with Self-Consistent Electro-Atomic World Models*, [arXiv:2612.24987](https://arxiv.org/abs/2612.24987) (2026).
 
+### 1. Adiabatic Latent Molecular Dynamics (`PxD-LatentMD v0.2.0`)
+![Adiabatic latent MD in megabar H3S (PxD-LatentMD)](docs/assets/h3s_latent_md.gif)
+*Device-resident anchored latent MD in compressed $\mathrm{H_3S}$ with live variational multipole SCF relaxation and $C^2$ quintic chart handoffs (zero chart-switching energy jumps; $53.2\times$--$60.2\times$ per-step speedup on ambient crystals).*
+
+### 2. Non-Adiabatic Two-Temperature Laser Heating (`MDEF/TTM-MD`)
+![Non-adiabatic laser heating and UED in fcc Al (MDEF/TTM-MD)](docs/assets/al_ued_nonadiabatic_ttm.gif)
+*Zero-shot femtosecond laser heating ($440~\mathrm{J/cm^3}$) of fcc Al coupling the anchored latent potential to a dynamical Sommerfeld electronic thermal bath (total-energy ledger closed to $0.0197~\mathrm{meV/atom}$; reproduces the experimental UED displacement plateau).*
+
+### 3. Superfluid $^4\mathrm{He}$ Quantum Hydrodynamics (`CS-LWM`)
 ![Superfluid 4He quantized vortex pinning and Ag dopant capture (CS-LWM)](docs/assets/superfluid_he4_vortex_pinning.gif)
 *3D superfluid $^4\mathrm{He}$ complex-symplectic latent world model (`CS-LWM`): $U(1)$ phase-equivariant unitary--symplectic evolution conserving particle number to $1.26\times 10^{-16}$ and capturing Ag dopants into quantized vortex cores ($67.56\times$ faster than fine-grid OT-GPE).*
 
