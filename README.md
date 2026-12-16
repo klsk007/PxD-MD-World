@@ -16,6 +16,14 @@
 ![Superfluid 4He quantized vortex pinning and Ag dopant capture (CS-LWM)](docs/assets/superfluid_he4_vortex_pinning.gif)
 *3D superfluid $^4\mathrm{He}$ complex-symplectic latent world model (`CS-LWM`): $U(1)$ phase-equivariant unitary--symplectic evolution conserving particle number to $1.26\times 10^{-16}$ and capturing Ag dopants into quantized vortex cores ($67.56\times$ faster than fine-grid OT-GPE).*
 
+### 4. High-Pressure Supersolid $^4\mathrm{He}$: 3D Vortex Pinning & $^3\mathrm{He}$ Grain-Boundary Blockade
+![High-pressure supersolid 4He 3D vortex reconnection delay and 3He grain-boundary capture](docs/assets/supersolid_3d_vortex_and_he3_gb.gif)
+*Real-time high-pressure supersolid $^4\mathrm{He}$ dynamics (`SS-CS-LWM`): spontaneous crystalline density modulation delays 3D quantized vortex reconnection by $+180\text{--}330~\mathrm{fs}$ and traps mobile $^3\mathrm{He}$ impurities along grain-boundary superflow channels ($\Delta N/N \sim 10^{-16}$).*
+
+### 5. Rapid-Quench Amorphous Superglass $^4\mathrm{He}$ (`CS-LWM` vs Dissipative CNN)
+![Rapid-quench amorphous superglass 4He U(1) CS-LWM vs unconstrained CNN](docs/assets/superglass_quench_cslwm.gif)
+*Metastable amorphous superglass $^4\mathrm{He}$ formed via rapid quench ($12.6\%$ topological $5/7$ disclinations, $+8.8\%$ disorder-enhanced superfluid stiffness relative to the perfect crystal): `U(1) CS-LWM` preserves particle number to $1.1\times 10^{-16}$ ($0.25\%$ ring-current error), whereas an unconstrained CNN suffers $3.7\%$ norm collapse and artificial peak melting.*
+
 `pxd_md_world` runs fixed-cell molecular dynamics on a frozen variational PxD-World model. It builds a periodic graph and a local potential once, then returns unwrapped Cartesian positions and velocities for every frame. With a fixed anchor, **the entire rollout uses zero oracle calls**. Each step updates a multipole functional in PyTorch. There is no ASE import of the structure, neighbor search, backbone pass or flow refinement inside an ordinary step.
 
 Use this model for vibrations near a reference structure. Large displacements and changes in coordination can make a local expansion inaccurate. Version 0.2.0 adds a periodic short-range wall, neighbor monitoring, cached anchors and smooth transitions. All four are optional. The [H₃S comparison](#h₃s-upgrade-verification-at-300-k) measures their effect together with a larger, rollout-trained correction.
