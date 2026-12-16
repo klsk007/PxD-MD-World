@@ -17,9 +17,15 @@ upstream/
 *.traj
 *.extxyz
 *.npz
+!benchmarks/supersolid_he4_snapshots.npz
+!benchmarks/supersolid_extended_snapshots.npz
+!benchmarks/supersolid_3d_vortex_snapshots.npz
+!benchmarks/he3_gb_blockade_snapshots.npz
+!benchmarks/superglass_quench_snapshots.npz
 *.tgz
 *.tar.gz
 *.gif
+!docs/assets/*.gif
 outputs/*.html
 outputs/fixed_anchor/
 outputs/superfluid_he4_models/

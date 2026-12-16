@@ -4,6 +4,9 @@
 
 > **Paper**: Xin Chen, *Don't Open the Box: Evolving Matter in Latent Space with Self-Consistent Electro-Atomic World Models*, [arXiv:2612.24987](https://arxiv.org/abs/2612.24987) (2026).
 
+![Superfluid 4He quantized vortex pinning and Ag dopant capture (CS-LWM)](docs/assets/superfluid_he4_vortex_pinning.gif)
+*3D superfluid $^4\mathrm{He}$ complex-symplectic latent world model (`CS-LWM`): $U(1)$ phase-equivariant unitary--symplectic evolution conserving particle number to $1.26\times 10^{-16}$ and capturing Ag dopants into quantized vortex cores ($67.56\times$ faster than fine-grid OT-GPE).*
+
 `pxd_md_world` runs fixed-cell molecular dynamics on a frozen variational PxD-World model. It builds a periodic graph and a local potential once, then returns unwrapped Cartesian positions and velocities for every frame. With a fixed anchor, **the entire rollout uses zero oracle calls**. Each step updates a multipole functional in PyTorch. There is no ASE import of the structure, neighbor search, backbone pass or flow refinement inside an ordinary step.
 
 Use this model for vibrations near a reference structure. Large displacements and changes in coordination can make a local expansion inaccurate. Version 0.2.0 adds a periodic short-range wall, neighbor monitoring, cached anchors and smooth transitions. All four are optional. The [H₃S comparison](#h₃s-upgrade-verification-at-300-k) measures their effect together with a larger, rollout-trained correction.
