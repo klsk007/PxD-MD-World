@@ -1,5 +1,9 @@
 # PxD MD World 0.2.0
 
+[![arXiv](https://img.shields.io/badge/arXiv-2612.24987-b31b1b.svg)](https://arxiv.org/abs/2612.24987)
+
+> **Paper**: Xin Chen, *Don't Open the Box: Evolving Matter in Latent Space with Self-Consistent Electro-Atomic World Models*, [arXiv:2612.24987](https://arxiv.org/abs/2612.24987) (2026).
+
 `pxd_md_world` runs fixed-cell molecular dynamics on a frozen variational PxD-World model. It builds a periodic graph and a local potential once, then returns unwrapped Cartesian positions and velocities for every frame. With a fixed anchor, **the entire rollout uses zero oracle calls**. Each step updates a multipole functional in PyTorch. There is no ASE import of the structure, neighbor search, backbone pass or flow refinement inside an ordinary step.
 
 Use this model for vibrations near a reference structure. Large displacements and changes in coordination can make a local expansion inaccurate. Version 0.2.0 adds a periodic short-range wall, neighbor monitoring, cached anchors and smooth transitions. All four are optional. The [H₃S comparison](#h₃s-upgrade-verification-at-300-k) measures their effect together with a larger, rollout-trained correction.
@@ -915,3 +919,138 @@ Run `python benchmarks/verify_superfluid_archive.py` to audit the data and `pyth
 **3D control.** The frozen 3D checkpoint retained all four axial lines and 100% target tracking at all 101 samples. Seven frames also contained a small closed loop. From 70.8 through 120 ps all six Ag were captured, ending in two trimers with contact alignment 0.992. The dipole peaked at three captured atoms and a dimer, then lost full tracking at 93.6 ps. Neither run formed a six-atom chain. The ring-like dipole density alone cannot confirm reconnection. The quadrupole also changed two starting radii and the vortex preparation, so these single trajectories cannot isolate drift alone.
 
 [Figure](outputs/superfluid_he4_ablation.png) · [Snapshots](benchmarks/superfluid_he4_ablation_snapshots.npz) · [Runner with `--fast-cpu`](benchmarks/run_superfluid_he4_ablation.py) · [Audit](benchmarks/verify_superfluid_ablation.py) · [Renderer](scripts/render_superfluid_he4_ablation.py)
+
+## He II wall heat transfer · `pxd_md_world.he2_wall_ht`
+
+[GPU job 328217](benchmarks/he2_wall_ht_benchmark.json) used one NVIDIA L40 and FP64. The 64² HVBK–Vinen oracle advanced by 0.8 µs. Both 2,038-parameter models used a 16² grid, 8 µs steps and the same four-step training windows from 48 trajectories. The property splines use the [specified anchors](HE2_WALL_HEAT_TRANSFER_SPEC.md), which approximate [Donnelly & Barenghi](https://srd.nist.gov/jpcrdreprint/1.556028.pdf).
+
+| Model | Pulse RMSE (mK) | Front speed (m/s) | Peak vs oracle | Max RMS div j (kg m⁻³ s⁻¹) | Max energy error (J/m) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| HVBK oracle | — | 18.83 | 100% | 3.15 × 10⁻¹² | 6.68 × 10⁻⁵ |
+| He2-Wall-LWM | 0.0635 | 18.07 | 102.9% | 7.53 × 10⁻¹³ | 1.37 × 10⁻¹³ |
+| Unconstrained baseline | 0.3268 | 20.41 | 41.8% | 1.03 × 10⁶ | 98.1 |
+
+RMSE covers two held-out pulses over 0.512 ms. Speed and peak use the uniform pulse. The LWM front lagged by 4.0% and relative L₂ error in ΔT was 23.9%. Conservation maxima cover 1,024 steps (8.192 ms). Local irreversible entropy production stayed nonnegative in the LWM. Starting from developed Gorter–Mellink flow at 2–10 kW/m², the fitted ΔT exponent was 2.99954 for the LWM and 3.00032 for the oracle.
+
+**No λ crossing** occurred within 1.664 ms in 144 localized simulations at 1.90 K and 5–40 kW/m². The LWM predicted maxima of 1.90658 K in helium, 3.84681 K in the solid and 5.30 × 10¹¹ m⁻² in vortex density. Eight oracle checks gave 0.305 mK mean absolute error in peak helium temperature. These runs establish no quench boundary.
+
+Synchronized propagation speedups over the oracle were 5.96× for one case and 13.41× for 144 together (6.07× and 15.33× with CUDA graphs). Timings exclude grid transfer and rendering.
+
+[Figure](outputs/he2_wall_ht_summary.png) · [Animation](outputs/he2_wall_ht_counterflow.gif) · [Snapshots](benchmarks/he2_wall_ht_snapshots.npz) · [Both checkpoints](checkpoints/he2_wall_ht.pt) · [GPU launcher](benchmarks/hpc/he2_wall_ht.sh)
+
+For a separate CPU smoke test, run `python benchmarks/run_he2_wall_ht_bench.py --fast-cpu` followed by `python scripts/render_he2_wall_ht_results.py --fast-cpu`.
+
+## Milestone 2 · Cross-λ wall heat transfer and differentiable inversion
+
+[GPU job 328273](benchmarks/he2_cross_lambda_benchmark.json) ran in FP64 on one NVIDIA L40. `CrossLambdaOracle` and `He2WallLWM(..., cross_lambda=True)` use a regularized 1.30–4.20 K liquid model. The default solver retains Milestone 1 behavior. Both new 32² models trained on the same 48 trajectories with 2,038 parameters each.
+
+| Model | Second sound (m/s) | Speed error | Relative L₂(ΔT) | Peak vortex density MAE |
+| --- | ---: | ---: | ---: | ---: |
+| 64² oracle | 18.859 | — | — | — |
+| 16² Milestone 1 checkpoint | 18.023 | 4.43% | 23.42% | 10.35% |
+| 32² constrained | 18.984 | 0.67% | 8.59% | 1.34% |
+| 32² unconstrained | 20.196 | 7.09% | 39.25% | 34.18% |
+
+The two held-out pulses use a common 64² reference over 0.512 ms. Peak errors average the absolute relative errors of the two space-time maxima. Over 1,024 steps the 32² LWM kept local entropy production nonnegative, maximum RMS mass-flux divergence at 4.32 × 10⁻¹³ kg m⁻³ s⁻¹ and energy imbalance below 8.74 × 10⁻¹⁴ J/m.
+
+**Quench.** At 2.08 K, 29 of 144 Gaussian heaters (σ = 3.1 mm, 10–60 kW/m², 0.4–3.2 ms) drove helium through 2.1768 K by 3.36 ms. Sampling concentrated near the boundary. The 4 µs oracle agreed on 11 of 12 classifications. Onset MAE was 42 µs across six shared crossings. At 60 kW/m² and 3.2 ms the oracle crossed at 1.808 ms and reached 3.706 K. The sole disagreement, 60 kW/m² for 1.8 ms, was step-sensitive. A separate CPU check at 2 µs removed that marginal crossing and retained the 3.2 ms crossing at 1.838 ms.
+
+**Inversion.** Five unseen heaters used eight remote oracle sensors with 0.05 mK Gaussian noise. Mean absolute errors in peak flux, position and width were 1.35%, 0.0091 mm and 1.34% for the Sternheimer adjoint versus 1.24%, 0.0076 mm and 2.01% for finite differences. **Batched oracle differences ran faster** at 12.00 s versus 23.59 s for the adjoint. A separate two-heater fit gave 0.0605 mm mean position error. With prescribed flux and noisy solid–liquid temperature jumps, the cached-fluid fit recovered (a_K, n) = (740.10, 3.44994) from (740, 3.45). These are synthetic measurements.
+
+[Figure](outputs/he2_cross_lambda_summary.png) · [Quench GIF](outputs/he2_cross_lambda_quench.gif) · [Snapshots](benchmarks/he2_cross_lambda_snapshots.npz) · [Checkpoint](checkpoints/he2_cross_lambda.pt) · [GPU launcher](benchmarks/hpc/he2_cross_lambda.sh)
+
+Run `python benchmarks/run_he2_cross_lambda_bench.py --fast-cpu` then `python scripts/render_he2_cross_lambda_results.py --fast-cpu` for an isolated smoke test.
+
+## Mesoscopic RuO₂ transport and multi-curve inversion · pxd_md_world.ruo2_meso
+
+[GPU job 328371](benchmarks/ruo2_meso_benchmark.json) ran in FP64 on one NVIDIA L40. RuO2-Meso-LWM reduced the 2,304-grain RuO₂–glass network (16 × 12 × 12) to 36 nodes (4 × 3 × 3). Both 579-parameter models trained on the same 64 formulations at 97 temperatures from 0.30 to 300 K. Errors cover 16 unseen formulations. The zero-shot test used 48 additional temperatures from 0.05 K up to, but excluding, 0.30 K.
+
+| Model | Interpolation ln R RMSE | Interpolation R MAPE | Zero-shot ln R RMSE | Zero-shot R MAPE | Zero-shot exponent MAE |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| RuO2-Meso-LWM | 0.0274 | 1.90% | 0.1847 | 17.28% | 0.00508 |
+| UnconstrainedRTBaseline | 0.1095 | 8.24% | 4.3366 | 72.90% | 0.46455 |
+
+**Transport.** On the first held-out sensor, the median time for a 145-temperature sweep and Cohn gradient fell from 991.1 to 82.8 ms (11.97× over nine synchronized runs). Maximum RMS interior current divergence relative to terminal current was 8.67 × 10⁻¹⁶ on the fine graph and 1.35 × 10⁻¹⁴ on the coarse graph. On a separate 1.13 kΩ sensor, the current participation ratio fell monotonically from 0.3417 at 300 K to 0.1182 at 50 mK as dissipation concentrated on fewer bonds.
+
+**Inversion.** The fine oracle generated 16 synthetic curves across four paste classes with 0.5% multiplicative noise. The joint fit used nominal paste priors and a model error estimated from independent contact networks. PxD-SADL Fisher effective rank rose from 1.12 for one curve to 5.46 for 16. Relative errors at 16 curves were 1.56% for localization length, 3.11% for the density of states and 1.67% on average for the Coulomb gap. The metallic scale and Debye temperature had larger errors of 15.84% and 17.96%. Measurement-only 1σ Cramér–Rao bounds remained broad at 28.0% for localization length and 64.0% for the density of states.
+
+[Figure](outputs/ruo2_meso_transport_summary.png) · [Cooling GIF](outputs/ruo2_percolation_filamentation.gif) · [Snapshots](benchmarks/ruo2_meso_snapshots.npz) · [Checkpoint](checkpoints/ruo2_meso_lwm.pt) · [Runner](benchmarks/run_ruo2_meso_bench.py) · [GPU launcher](benchmarks/hpc/ruo2_meso.sh)
+
+Run `python -m pxd_md_world.ruo2_meso.cli invert --input curves.csv --eps-r 12.5 --output report.json` for CSV, TSV, JSON or XLSX data. The CLI uses a reference network with an identity closure. The benchmark supplies the trained closure through the Python API.
+
+## Milestone 3 · Micro-to-macro He II wall closure
+
+[GPU job 328303](benchmarks/he2_multiscale_benchmark.json) ran 1,320 FP64 OTGPE + SPGPE trajectories on one NVIDIA L40. On the 128² slab at 1.90 K, sustained vortex pairs first appeared at 95, 55 and 60 m/s for ξ_w = 0, 0.5 and 1.0. Onset required two consecutive 0.8 ps windows in at least two of three seeds. Across 90–110 m/s and all four temperatures the mean positive part of dL/dt rose from 2.01 to 4.92 × 10²⁸ m⁻² s⁻¹ between the smooth and roughest walls.
+
+**Generalization.** The 243-parameter closure held out all trajectories at 20, 45, 70 and 95 m/s. The archive retains signed momentum exchange. The dissipative target projects 8,457 of 33,000 driven windows with reverse exchange to zero. MAEs below use the [matched Vinen/GM scales](src/pxd_md_world/he2_wall_ht/multiscale_closure.py).
+
+| Held-out observable | Empirical | MicroMacroClosure |
+| --- | ---: | ---: |
+| GM drag, 6,000 driven windows (N/m³) | 5.29 × 10¹⁴ | 3.26 × 10¹³ |
+| Transient drag using instantaneous L (N/m³) | 7.75 × 10¹³ | 8.09 × 10¹³ |
+| Signed dL/dt, all driven windows (m⁻² s⁻¹) | 2.23 × 10²⁸ | 2.76 × 10²⁸ |
+| dL/dt, 728 positive-growth windows (m⁻² s⁻¹) | 7.50 × 10²⁸ | 5.73 × 10²⁸ |
+
+At zero drive both models gave the same decay MAE of 9.38 × 10²⁷ m⁻² s⁻¹. Over 1,024 steps the coupled 32² LWM kept local entropy production nonnegative, maximum RMS mass-flux divergence at 4.60 × 10⁻¹³ kg m⁻³ s⁻¹ and maximum energy imbalance at 1.23 × 10⁻¹³ J/m.
+
+**Quench at 2.08 K.** The frozen Milestone 2 LWM used 4 µs steps. Critical flux is the first sampled peak that reached 2.1768 K during the pulse. The last three columns use 65 kW/m² for 3.2 ms.
+
+| Model | qcrit at 2.0 ms (kW/m²) | qcrit at 3.2 ms (kW/m²) | LWM onset (ms) | 64² oracle onset (ms) | Peak wall L (10¹³ m⁻²) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Empirical | 59.00 | 53.50 | 1.372 | 1.352 | 1.163 |
+| ξ_w = 0 | 64.00 | 57.50 | 1.860 | 1.832 | 1.709 |
+| ξ_w = 0.5 | 63.75 | 57.50 | 1.840 | 1.808 | 1.708 |
+| ξ_w = 1 | 63.75 | 57.50 | 1.848 | 1.816 | 1.695 |
+
+The roughness shift relative to the smooth closure was at most one 0.25 kW/m² sample. The oracle agreed on 19/28 boundary classifications. Onset MAE across 16 shared crossings was 41.25 µs, larger than the 12–20 µs roughness shifts at 65 kW/m². A separate CPU check at 2 µs gave shifts of 18 and 14 µs earlier on both grids. These are model sensitivities. The bridge assumes 58 m/s maps to 50 kW/m², a 156.25 µm wall layer and neural temperature features held at 2.00 K above the microscopic training range.
+
+[Figure](outputs/he2_multiscale_summary.png) · [Animation](outputs/he2_multiscale_bridge.gif) · [Snapshots](benchmarks/he2_multiscale_snapshots.npz) · [Checkpoint](checkpoints/he2_multiscale_closure.pt) · [GPU launcher](benchmarks/hpc/he2_multiscale.sh)
+
+Run `python benchmarks/run_he2_multiscale_bench.py --fast-cpu` then `python scripts/render_he2_multiscale_results.py --fast-cpu` for an isolated smoke test. Omit the closure or pass `closure=None` to retain the original solver.
+
+## Milestone 4 · 3D Channel and 25-parameter wall inversion
+
+[Job 328469](benchmarks/he2_3d_channel_benchmark.json) ran in FP64 on one NVIDIA L40. He2-3D-Channel-LWM and the unconstrained baseline each trained 1,272 parameters on the same 12 independent 48³ Oracle trajectories. Both used 16³ cells and 12 µs steps, spanning ten Oracle steps.
+
+**Second sound at 1.90 K.** On the held-out pulse, volume-weighted temperature RMSE over 0.48 ms was 6.01 µK for the LWM and 56.52 µK for the baseline. Mean centerline crest amplitudes were 100.28% and 118.94% of the Oracle. Over 512 steps the LWM reached maximum RMS mass-flux divergence of 3.53 × 10⁻¹⁴ kg m⁻³ s⁻¹ and maximum energy imbalance of 7.24 × 10⁻¹⁶ J. Every cell had nonnegative irreversible entropy production.
+
+| Synchronized median per 12 µs | Oracle | LWM | LWM speedup | Baseline |
+| --- | ---: | ---: | ---: | ---: |
+| Eager, 1 trajectory | 82.52 ms | 8.81 ms | 9.37× | 1.27 ms |
+| CUDA Graph, 1 trajectory | 61.30 ms | 5.60 ms | 10.95× | 1.23 ms |
+| Eager, batch of 8 | 521.45 ms | 9.40 ms | 55.50× | 0.71 ms |
+| CUDA Graph, batch of 8 | 511.34 ms | 6.54 ms | 78.16× | 2.46 ms |
+
+**Single-trajectory speedup fell short of 20×.** Timings exclude grid transfer, graph capture and diagnostics. The faster baseline accumulated 0.340 J of energy imbalance.
+
+**Quench at 2.08 K.** An 80 kW/m² Gaussian heater ran for 1.92 ms with 8 µs LWM steps. Values below use native cells. The [native-grid check](outputs/he2_3d_channel_native.png) shows that the bright band in the decoded superfluid fraction comes from interpolation. The He I region remained shallow, and the empirical LWM overestimated its maximum volume by 81%.
+
+| Closure | Onset (ms), Oracle / LWM | Max volume (mm³) | Max footprint radius (mm) | Peak T (K) |
+| --- | ---: | ---: | ---: | ---: |
+| Vinen | 0.792 / 0.832 | 2.173 / 3.926 | 1.939 / 2.443 | 3.438 / 3.210 |
+| Stage 2 MicroMacroClosure, ξ_w = 1 | 1.064 / 1.040 | 1.183 / 1.309 | 1.430 / 1.410 | 3.135 / 2.998 |
+
+**Wall inversion.** One unseen asymmetric map used 25 periodic RBF amplitudes. Both fits used 43 samples at each of 16 mid-height sensors with 0.05 mK Gaussian noise and ten L-BFGS evaluations. Relative map error started at 30.65%. The LWM Sternheimer adjoint reached 7.52% (967 W/m² RMSE) in 14.41 s. The Oracle with 26 batched forward solves per gradient reached 4.47% (575 W/m²) in 1,137.95 s. The 78.96× speedup includes spatial and temporal compression. The fine fit was more accurate.
+
+[Figure](outputs/he2_3d_channel_summary.png) · [Animation](outputs/he2_3d_channel_quench.gif) · [Snapshots](benchmarks/he2_3d_channel_snapshots.npz) · [Checkpoint](checkpoints/he2_3d_channel.pt) · [GPU launcher](benchmarks/hpc/he2_3d_channel.sh)
+
+Run `python benchmarks/run_he2_3d_channel_bench.py --fast-cpu` then `python scripts/render_he2_3d_channel_results.py --fast-cpu` for an isolated smoke test. Use `python scripts/render_he2_3d_channel_results.py --native-check` to replay the trained quench on CPU and verify its volume and temperature extrema against the GPU archive.
+
+
+---
+
+## Citation
+
+If you use this code or pretrained checkpoints in your research, please cite:
+
+```bibtex
+@misc{Chen2026PxDWorld,
+  author        = {Xin Chen},
+  title         = {Don't Open the Box: Evolving Matter in Latent Space with Self-Consistent Electro-Atomic World Models},
+  year          = {2026},
+  eprint        = {2612.24987},
+  archivePrefix = {arXiv},
+  primaryClass  = {cond-mat.mtrl-sci},
+  url           = {https://arxiv.org/abs/2612.24987}
+}
+```
